@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&family=Caveat:wght@600&display=swap">
+<style>
+/* VOICE: warm market stall, fresh and friendly, not salesy.
+   IDEA: a florist's bucket row, each bunch wearing a kraft-paper price tag on a string.
+   PICTURE: the grower's own photos and clips are the picture, right under a modest header.
+   COLOUR and TYPE: deep leaf green band, white ground, petal pink accent, kraft tags; Young Serif, Figtree, Caveat on tags.
+   LAYOUT: full-width green header with booth name and filter, then a responsive photo grid; tap a photo to see it large. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#111a14);--ink:light-dark(#18231c,#eef3ee);--soft:light-dark(#5b6b60,#a9b8ad);
+ --leaf:light-dark(#1d3a2a,#14281d);--leafInk:#f3f7f2;--pink:light-dark(#d23a6e,#f06a97);
+ --kraft:light-dark(#dcc095,#b99a6c);--kraftInk:#3b2a14;--card:light-dark(#f6f3ef,#1a251e);--line:light-dark(#e4ded6,#2a372e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--leaf);color:var(--leafInk);padding-bottom:28px}
+h1{font:400 clamp(32px,5vw,52px)/1.05 "Young Serif",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.sub{margin:0;opacity:.85;max-width:60ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters{margin-top:22px}
+.chip{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:var(--leafInk);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--leafInk);color:var(--leaf);border-color:var(--leafInk)}
+.count{font-size:14px;opacity:.75;margin-left:4px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:clamp(16px,2.4vw,28px)}
+.card{position:relative;background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:4/5;background:var(--line);display:block;width:100%;padding:0;border:0;cursor:zoom-in}
+.ph img,.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vid .ph{cursor:default}
+.sold .ph img,.sold .ph video{filter:grayscale(.85) brightness(.9)}
+.tag{position:absolute;right:14px;top:-6px;background:var(--kraft);color:var(--kraftInk);font:600 26px/1 Caveat,cursive;padding:30px 14px 10px;border-radius:0 0 8px 8px;box-shadow:0 4px 10px rgba(0,0,0,.18);white-space:nowrap;transform:rotate(3deg);pointer-events:none}
+.tag::before{content:"";position:absolute;top:12px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--card);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.badge{position:absolute;left:12px;bottom:12px;font-weight:600;font-size:14px;padding:5px 12px;border-radius:999px;background:var(--bg);color:var(--ink);pointer-events:none}
+.vid .badge{bottom:auto;top:12px}
+.badge.low{background:var(--pink);color:#fff}
+.meta{padding:14px 16px 18px}
+.meta h3{font:400 22px/1.2 "Young Serif",Georgia,serif;margin:0}
+.meta p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.empty{grid-column:1/-1;padding:56px 20px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:16px}
+.empty svg{width:96px;height:96px;display:block;margin:0 auto 12px}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(10,20,14,.85)}
+dialog img{display:block;max-width:96vw;max-height:84vh;border-radius:12px}
+dialog p{color:#fff;text-align:center;margin:10px 0 0;font-weight:600}
+.close{position:fixed;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#18231c;font-size:24px;cursor:pointer}
+footer{color:var(--soft);font-size:14px;text-align:center;padding:10px 16px 40px}
+@media (prefers-reduced-motion:no-preference){.card{animation:rise .4s ease both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+@media(max-width:600px){.tag{font-size:22px;padding:26px 11px 8px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1 id="boothName"></h1>
+  <p class="sub" id="boothLine"></p>
+  <div class="row filters" role="group" aria-label="Show">
+   <button class="chip" id="fAll" aria-pressed="true">Everything</button>
+   <button class="chip" id="fAvail" aria-pressed="false">Available now</button>
+   <span class="count" id="count"></span>
+  </div>
+ </div>
+</header>
+<main class="band"><div class="wrap"><div class="grid" id="grid"></div></div></main>
+<footer>Prices and stock change through the day. Ask at the booth if you don't see what you're after.</footer>
+<dialog id="dlg"><button class="close" id="close" aria-label="Close">×</button><img id="big" alt=""><p id="bigCap"></p></dialog>
+<script>
+{
+const DATA=/*DATA*/null||{booth:{name:"Fresh flowers",line:""},items:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const items=DATA.items||[];
+let filter='all';
+$('boothName').textContent=DATA.booth.name||'Fresh flowers';
+$('boothLine').textContent=DATA.booth.line||'';
+const flowerSvg='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 58v34" stroke="#3f7a52" stroke-width="4"/><path d="M50 78c-10-2-16-9-18-16 9 0 16 5 18 16z" fill="#3f7a52"/>'+
+ [0,72,144,216,288].map(a=>`<ellipse cx="50" cy="28" rx="11" ry="17" fill="#f06a97" opacity=".85" transform="rotate(${a} 50 42)"/>`).join('')+'<circle cx="50" cy="42" r="8" fill="#f2c14e"/></svg>';
+function render(){
+ const avail=items.filter(f=>f.status!=='sold').length;
+ $('count').textContent=items.length?`${avail} of ${items.length} available`:'';
+ const list=items.map((f,i)=>({...f,i})).filter(f=>filter==='all'||f.status!=='sold');
+ if(!list.length){$('grid').innerHTML=`<div class="empty">${flowerSvg}${items.length?'Everything has sold out for now. Check back soon!':'Nothing listed yet. Check back soon!'}</div>`;return}
+ $('grid').innerHTML=list.map(f=>{
+  const name=f.name||'Fresh flowers';
+  const badge=f.status==='sold'?'<span class="badge">Sold out</span>':f.status==='low'?'<span class="badge low">Few left</span>':'';
+  const tag=f.price?`<span class="tag">${esc(f.price)}</span>`:'';
+  const media=f.kind==='video'
+   ?`<div class="ph"><video src="${esc(f.src)}#t=0.1" controls muted playsinline loop preload="metadata" aria-label="${esc(name)}"></video>${tag}${badge}</div>`
+   :`<button class="ph" data-i="${f.i}" aria-label="View ${esc(name)} larger"><img src="${esc(f.src)}" alt="${esc(name)}" loading="lazy">${tag}${badge}</button>`;
+  return `<article class="card ${f.status==='sold'?'sold':''} ${f.kind==='video'?'vid':''}">${media}<div class="meta"><h3>${esc(name)}</h3>${f.note?`<p>${esc(f.note)}</p>`:''}</div></article>`}).join('');
+}
+function setFilter(f){filter=f;$('fAll').setAttribute('aria-pressed',f==='all');$('fAvail').setAttribute('aria-pressed',f!=='all');render()}
+$('fAll').onclick=()=>setFilter('all');$('fAvail').onclick=()=>setFilter('avail');
+$('grid').onclick=e=>{const b=e.target.closest('button.ph');if(!b)return;const f=items[+b.dataset.i];
+ $('big').src=f.src;$('big').alt=f.name||'Flowers';$('bigCap').textContent=[f.name,f.price].filter(Boolean).join(' · ');$('dlg').showModal()};
+$('close').onclick=()=>$('dlg').close();
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+render();
+}
+</script>
+</body>
+</html>
