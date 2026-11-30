@@ -98,7 +98,15 @@ footer{text-align:center;padding:10px 16px 40px}
   </section>
  </div>
 </main>
-<footer><button class="btn" id="forget" hidden>Remove key from this phone</button></footer>
+<footer style="display:grid;gap:10px;justify-items:center">
+ <div class="box" id="shareBox" hidden style="max-width:640px;width:calc(100% - 28px);text-align:left">
+  <h2>Set up another phone</h2>
+  <p style="margin:0">Copy this link and send it privately (for example in a direct message). Opening it sets up the upload page on that phone with no key to type. Anyone with the link can change the site, so don't post it publicly.</p>
+  <button class="btn primary" id="copyLink">Copy setup link for Weni</button>
+  <input type="text" id="linkOut" readonly hidden aria-label="Setup link">
+ </div>
+ <button class="btn" id="forget" hidden>Remove key from this phone</button>
+</footer>
 
 <script>
 {
@@ -110,6 +118,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token='',data={booth:{name:'We-Ni Flowers',line:''},items:[]},dataSha=null,drafts=[],chain=Promise.resolve(),pending=0,localSrc={};
 try{token=localStorage.getItem(KEY)||''}catch(e){}
+{const m=location.hash.match(/^#key=([A-Za-z0-9_]+)$/);if(m){token=m[1];try{localStorage.setItem(KEY,token)}catch(e){}history.replaceState(null,'',location.pathname)}}
 
 function status(t,kind){const s=$('status');s.hidden=!t;s.textContent=t||'';s.className='status '+(kind||'')}
 function saved(){status('All changes saved. The site updates in about a minute.','ok')}
@@ -159,7 +168,7 @@ async function load(){
   const files=(folder||[]).filter(f=>f.type==='file'&&MEDIA.test(f.name)).map(f=>f.name);
   data.items=data.items.filter(i=>files.includes(i.file));
   for(const f of files)if(!data.items.some(i=>i.file===f))data.items.push(parseName(f));
-  $('setup').hidden=true;$('app').hidden=false;$('forget').hidden=false;
+  $('setup').hidden=true;$('app').hidden=false;$('forget').hidden=false;$('shareBox').hidden=false;
   $('bName').value=data.booth.name||'';$('bLine').value=data.booth.line||'';
   render();status('');
  }catch(e){
@@ -263,6 +272,9 @@ $('main').addEventListener('change',e=>{
 for(const [id,k] of [['bName','name'],['bLine','line']])$(id).onchange=e=>{const v=e.target.value.trim();if(data.booth[k]!==v){data.booth[k]=v;queue('Saving',()=>saveData('Update booth details'))}};
 
 $('saveKey').onclick=()=>{token=$('key').value.trim();if(!token){status('Paste the key first.','err');return}try{localStorage.setItem(KEY,token)}catch(e){}$('key').value='';load()};
+$('copyLink').onclick=async()=>{const link=location.origin+location.pathname+'#key='+token;
+ try{await navigator.clipboard.writeText(link);$('copyLink').textContent='Copied! Paste it in a message to Weni';setTimeout(()=>$('copyLink').textContent='Copy setup link for Weni',3000)}
+ catch(e){$('linkOut').hidden=false;$('linkOut').value=link;$('linkOut').select();status('Copy the link from the box below.','')}};
 $('forget').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}token='';location.reload()};
 window.addEventListener('beforeunload',e=>{if(pending||drafts.length){e.preventDefault();e.returnValue=''}});
 
