@@ -45,6 +45,9 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px;color:var(--soft)}
 .seg button[aria-pressed=true][data-s=low]{background:#e0a020;border-color:#e0a020;color:#1b1400}
 .seg button[aria-pressed=true][data-s=sold]{background:var(--soft);border-color:var(--soft);color:var(--bg)}
 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.drop{border:2px dashed transparent;border-radius:18px;padding:6px;transition:background .15s,border-color .15s}
+.drop.over{border-color:var(--pink);background:var(--card)}
+.dragtip{display:none}@media(hover:hover) and (pointer:fine){.dragtip{display:inline}.drop{border-color:var(--line);padding:16px}}
 .item.draft{border:2px dashed var(--pink)}
 .list{display:grid;gap:12px}
 .status{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,14px);font-weight:600;font-size:15px;text-align:center}
@@ -81,9 +84,9 @@ footer{text-align:center;padding:10px 16px 40px}
  </section>
 
  <div id="app" hidden style="display:grid;gap:22px">
-  <section>
+  <section class="drop" id="drop">
    <button class="btn primary big" id="addBtn">+ Add flowers</button>
-   <p class="hint">Pick photos or short videos (up to about 30 seconds). You'll add the name and price next.</p>
+   <p class="hint"><span class="dragtip">Or drag photos and videos here. </span>Videos up to about 30 seconds. You'll add the name and price next.</p>
    <input type="file" id="file" accept="image/*,video/*" multiple hidden>
   </section>
   <section id="draftSec" hidden><h2>New, not published yet</h2><div class="list" id="drafts"></div></section>
@@ -210,14 +213,22 @@ function publish(d){
 }
 
 $('addBtn').onclick=()=>$('file').click();
-$('file').onchange=e=>{
- for(const f of e.target.files){
+function addFiles(list){
+ let added=0;
+ for(const f of list){
+  if(!f.type.startsWith('image/')&&!f.type.startsWith('video/')&&!MEDIA.test(f.name)){status(`"${f.name}" isn't a photo or video.`,'err');continue}
   const video=f.type.startsWith('video/')||isVid(f.name);
   if(video&&f.size>45*1024*1024){status(`"${f.name}" is too big. Try a video under about 30 seconds.`,'err');continue}
-  drafts.push({id:Math.random().toString(36).slice(2),file:f,url:URL.createObjectURL(f),video,name:'',price:'',note:'',status:'available'});
+  drafts.push({id:Math.random().toString(36).slice(2),file:f,url:URL.createObjectURL(f),video,name:'',price:'',note:'',status:'available'});added++;
  }
- e.target.value='';render();$('draftSec').scrollIntoView({behavior:'smooth',block:'start'});
-};
+ render();if(added)$('draftSec').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+let dragDepth=0;
+document.addEventListener('dragenter',e=>{if(!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();dragDepth++;$('drop').classList.add('over')});
+document.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;$('drop').classList.remove('over')}});
+document.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
+document.addEventListener('drop',e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();dragDepth=0;$('drop').classList.remove('over');if(!$('app').hidden)addFiles([...e.dataTransfer.files])});
 
 $('main').addEventListener('click',e=>{
  const card=e.target.closest('.item');if(!card)return;
