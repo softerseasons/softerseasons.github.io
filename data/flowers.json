@@ -1,0 +1,16 @@
+{
+ "booth": {
+  "name": "We-Ni Flowers",
+  "line": ""
+ },
+ "items": [
+  {
+   "file": "weed-mx35a82w.jpg",
+   "name": "Weed",
+   "price": "$10",
+   "note": "Abundance",
+   "status": "low",
+   "added": 1796035704969
+  }
+ ]
+}
