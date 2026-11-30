@@ -123,13 +123,37 @@ def main():
         if (ROOT / "booth.txt").exists() else []
     booth = {"name": lines[0] if lines else "Fresh flowers", "line": " ".join(lines[1:])}
 
+    # data/flowers.json is written by the upload page (admin.html). Photos it
+    # lists use its name/price/stock; any other photo falls back to its file name.
+    listed = {}
+    data_file = ROOT / "data" / "flowers.json"
+    if data_file.exists():
+        try:
+            saved = json.loads(data_file.read_text(encoding="utf-8"))
+            b = saved.get("booth") or {}
+            if b.get("name"):
+                booth["name"] = str(b["name"])
+            if "line" in b:
+                booth["line"] = str(b.get("line") or "")
+            for it in saved.get("items") or []:
+                if isinstance(it, dict) and it.get("file"):
+                    listed[str(it["file"])] = it
+        except Exception as e:
+            print(f"  ! could not read data/flowers.json: {e}", file=sys.stderr)
+
     items, used = [], set()
     files = sorted(p for p in PHOTOS.iterdir() if p.is_file()) if PHOTOS.exists() else []
     for f in files:
         ext = f.suffix.lower()
         if ext not in IMAGE_EXT | VIDEO_EXT:
             continue
-        info = parse(f.stem)
+        it = listed.get(f.name)
+        if it:
+            st = it.get("status") if it.get("status") in ("available", "low", "sold") else "available"
+            info = {"name": str(it.get("name") or ""), "price": str(it.get("price") or ""),
+                    "note": str(it.get("note") or ""), "status": st}
+        else:
+            info = parse(f.stem)
         stem = slug(info["name"] or f.stem, used)
         if ext in VIDEO_EXT:
             out_name = stem + ext
@@ -140,7 +164,8 @@ def main():
             kind = "image"
         if not out_name:
             continue
-        items.append({**info, "src": "media/" + out_name, "kind": kind, "t": git_time(f)})
+        t = int(it["added"]) // 1000 if it and isinstance(it.get("added"), (int, float)) else git_time(f)
+        items.append({**info, "src": "media/" + out_name, "kind": kind, "t": t})
         print(f"  + {f.name} -> {out_name} {info}")
 
     rank = {"available": 0, "low": 1, "sold": 2}
@@ -153,6 +178,8 @@ def main():
     html = template.replace("/*DATA*/null", data).replace("{{TITLE}}", escape(booth["name"]))
     (OUT / "index.html").write_text(html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
+    if (ROOT / "site" / "admin.html").exists():
+        shutil.copyfile(ROOT / "site" / "admin.html", OUT / "admin.html")
     print(f"Built {len(items)} item(s) into {OUT}")
 
 

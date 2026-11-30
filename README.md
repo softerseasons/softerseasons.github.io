@@ -3,20 +3,24 @@
 A free public website showing the flowers available at the booth.
 It's hosted on GitHub Pages, and anyone with the link can see it with no sign-in.
 
-## Adding flowers (from a phone or computer)
+## Adding and updating flowers (the easy way)
 
-1. Open the **photos** folder in this repository on github.com.
-2. Tap **Add file → Upload files** and pick photos or short videos.
-3. Tap **Commit changes**.
+Open **https://we-ni.github.io/admin.html** on your phone (add it to your home screen).
+The first time, paste your access key; the page explains how to get one.
 
-The site updates about a minute later. See `photos/HOW-TO-NAME-PHOTOS.md` for how
-to name files so the name, price and stock show up, e.g. `Garden roses - $12.jpg`.
+- **+ Add flowers**: pick photos or short videos, type the name and price, tap **Publish**.
+- **Available / Few left / Sold out**: tap to change stock. It saves straight away.
+- Edit a name, price or note by tapping into the box; it saves when you tap away.
+- **Remove** takes a flower off the site (tap twice to confirm).
 
-## Marking something sold out or changing a price
+The public site updates about a minute after each change.
 
-Open the file in `photos`, tap the **…** menu → **Rename**, and change the name,
-e.g. to `Garden roses - $12 - sold out.jpg`. Delete the file to remove it entirely.
+## The other way: uploading files on github.com
+
+You can also upload straight into the `photos` folder on github.com (**Add file → Upload files**).
+See `photos/HOW-TO-NAME-PHOTOS.md` for naming files like `Garden roses - $12.jpg`.
+Photos added this way also appear on the upload page, where you can edit them.
 
 ## Changing the booth name or description
 
-Edit `booth.txt`: the first line is the title, everything after it is the description.
+Use **Booth details** at the bottom of the upload page.

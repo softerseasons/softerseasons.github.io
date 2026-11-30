@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Manage flowers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&display=swap">
+<style>
+/* VOICE: calm, friendly helper for one grower on a phone at a busy stall.
+   IDEA: the back of the stall: a clipboard of what's in the buckets.
+   PICTURE: the flower list itself, photo on the left, big stock buttons.
+   COLOUR and TYPE: same leaf green, petal pink and white as the public site; Young Serif titles, Figtree body.
+   LAYOUT: one narrow column, big "Add flowers" button first, then new drafts, then the live list. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#111a14);--ink:light-dark(#18231c,#eef3ee);--soft:light-dark(#5b6b60,#a9b8ad);
+ --leaf:light-dark(#1d3a2a,#14281d);--leafInk:#f3f7f2;--pink:light-dark(#d23a6e,#f06a97);
+ --card:light-dark(#f6f3ef,#1a251e);--line:light-dark(#e4ded6,#2a372e);--ok:light-dark(#2f7a4a,#7fd19b)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+header{background:var(--leaf);color:var(--leafInk);padding:22px max(5vw,16px) 18px}
+header .in,main{max-width:640px;margin:0 auto}
+h1{font:400 30px/1.1 "Young Serif",Georgia,serif;margin:0}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+header a{color:inherit}
+main{padding:20px max(4vw,14px) 60px;display:grid;gap:22px}
+h2{font:400 22px/1.2 "Young Serif",Georgia,serif;margin:0 0 10px}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Figtree,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.big{width:100%;min-height:64px;font-size:19px}
+.btn.danger{color:var(--pink)}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input[type=text],input[type=password],textarea{font:16px Figtree,sans-serif;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:56px;resize:vertical}
+label{display:grid;gap:4px;font-weight:600;font-size:14px;color:var(--soft)}
+.item{background:var(--card);border-radius:16px;padding:12px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}
+.thumb{width:110px;aspect-ratio:4/5;border-radius:10px;object-fit:cover;background:var(--line);display:block}
+.fields{display:grid;gap:8px}
+.seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer;padding:0 4px}
+.seg button[aria-pressed=true][data-s=available]{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg button[aria-pressed=true][data-s=low]{background:#e0a020;border-color:#e0a020;color:#1b1400}
+.seg button[aria-pressed=true][data-s=sold]{background:var(--soft);border-color:var(--soft);color:var(--bg)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.item.draft{border:2px dashed var(--pink)}
+.list{display:grid;gap:12px}
+.status{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,14px);font-weight:600;font-size:15px;text-align:center}
+.status.err{color:var(--pink)}.status.ok{color:var(--ok)}
+.hint{color:var(--soft);font-size:14px;margin:6px 0 0}
+.empty{color:var(--soft);text-align:center;padding:24px;border:2px dashed var(--line);border-radius:16px}
+.box{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px}
+.box ol{margin:0;padding-left:20px}.box li{margin:4px 0}
+code{background:var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer{text-align:center;padding:10px 16px 40px}
+@media(max-width:420px){.item{grid-template-columns:84px minmax(0,1fr)}.thumb{width:84px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Manage flowers</h1><p>Changes appear on <a href="./" id="siteLink">the public site</a> about a minute after you make them.</p></div></header>
+<div class="status" id="status" role="status" aria-live="polite" hidden></div>
+<main id="main">
+ <section class="box" id="setup" hidden>
+  <h2>One-time setup</h2>
+  <p style="margin:0">Paste the access key so this phone can update the site. You only do this once per phone.</p>
+  <label>Access key<input type="password" id="key" autocomplete="off" placeholder="github_pat_…"></label>
+  <button class="btn primary" id="saveKey">Save key</button>
+  <details><summary>How do I get a key?</summary>
+   <ol>
+    <li>On github.com, open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b>, then tap <b>Generate new token</b>.</li>
+    <li>Name it <code>flower uploads</code>, and set the longest expiration allowed.</li>
+    <li><b>Resource owner:</b> <code>we-ni</code>.</li>
+    <li><b>Repository access:</b> Only select repositories → <code>we-ni.github.io</code>.</li>
+    <li><b>Permissions → Repository permissions → Contents:</b> Read and write.</li>
+    <li>Tap <b>Generate token</b>, copy it, and paste it above.</li>
+   </ol>
+  </details>
+ </section>
+
+ <div id="app" hidden style="display:grid;gap:22px">
+  <section>
+   <button class="btn primary big" id="addBtn">+ Add flowers</button>
+   <p class="hint">Pick photos or short videos (up to about 30 seconds). You'll add the name and price next.</p>
+   <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+  </section>
+  <section id="draftSec" hidden><h2>New, not published yet</h2><div class="list" id="drafts"></div></section>
+  <section><h2>On the site</h2><div class="list" id="items"></div></section>
+  <section class="box">
+   <h2>Booth details</h2>
+   <label>Booth name<input type="text" id="bName" maxlength="70"></label>
+   <label>Where and when<textarea id="bLine" maxlength="200" placeholder="e.g. Stall 14, Saturday market, 8am–1pm"></textarea></label>
+  </section>
+ </div>
+</main>
+<footer><button class="btn" id="forget" hidden>Remove key from this phone</button></footer>
+
+<script>
+{
+const OWNER='we-ni',REPO='we-ni.github.io',BRANCH='main',KEY='weni-flower-key';
+const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+const RAW=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/photos/`;
+const MEDIA=/\.(jpe?g|png|webp|gif|heic|heif|mp4|m4v|mov|webm)$/i;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token='',data={booth:{name:'We-Ni Flowers',line:''},items:[]},dataSha=null,drafts=[],chain=Promise.resolve(),pending=0,localSrc={};
+try{token=localStorage.getItem(KEY)||''}catch(e){}
+
+function status(t,kind){const s=$('status');s.hidden=!t;s.textContent=t||'';s.className='status '+(kind||'')}
+function saved(){status('All changes saved. The site updates in about a minute.','ok')}
+
+async function gh(path,opts={}){
+ const r=await fetch(API+path,{...opts,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opts.body?{'Content-Type':'application/json'}:{})},cache:'no-store'});
+ if(r.status===404&&(!opts.method||opts.method==='GET'))return null;
+ if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;try{e.detail=(await r.json()).message}catch(_){}throw e}
+ return r.status===204?{}:r.json();
+}
+const b64text=s=>btoa(unescape(encodeURIComponent(s)));
+const unb64text=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+const b64blob=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(b)});
+
+function explain(e){
+ if(e.status===401)return 'The access key was refused. It may have expired. Tap "Remove key" below and add a new one.';
+ if(e.status===403||e.status===404)return 'This key can\'t change the site. Check it has Contents: Read and write for we-ni.github.io.';
+ if(e.status===413||e.status===422)return 'That file is too big. Try a shorter video.';
+ return 'Couldn\'t reach GitHub. Check your connection and try again.';
+}
+
+function queue(label,fn){
+ pending++;status(label+'…');
+ chain=chain.then(fn).then(()=>{if(--pending===0)saved()},e=>{pending--;console.error(e);status(explain(e),'err')});
+ return chain;
+}
+async function saveData(msg){
+ const body=JSON.stringify(data,null,1)+'\n';
+ const put=()=>gh('data/flowers.json',{method:'PUT',body:JSON.stringify({message:msg,content:b64text(body),branch:BRANCH,...(dataSha?{sha:dataSha}:{})})});
+ let r;
+ try{r=await put()}catch(e){if(e.status!==409&&e.status!==422)throw e;const cur=await gh('data/flowers.json?ref='+BRANCH);dataSha=cur?.sha||null;r=await put()}
+ dataSha=r.content.sha;
+}
+
+function parseName(file){
+ const stem=file.replace(/\.[^.]+$/,'').replace(/_/g,' ');const parts=stem.split(/\s+-\s+/).map(s=>s.trim()).filter(Boolean);
+ const it={file,name:/^(img|dsc|pxl|vid|image|photo|video)\s?\d/i.test(parts[0]||'')?'':(parts[0]||''),price:'',note:'',status:'available',added:0};
+ for(const p of parts.slice(1)){if(/^(sold|sold ?out|out)$/i.test(p))it.status='sold';else if(/^(few|few left|low|limited)$/i.test(p))it.status='low';else if(!it.price&&/\d/.test(p))it.price=p;else it.note=it.note?it.note+' · '+p:p}
+ return it;
+}
+
+async function load(){
+ status('Loading your flowers…');
+ try{
+  const [d,folder]=await Promise.all([gh('data/flowers.json?ref='+BRANCH),gh('photos?ref='+BRANCH)]);
+  if(d){dataSha=d.sha;const v=JSON.parse(unb64text(d.content));data={booth:{name:'We-Ni Flowers',line:'',...(v.booth||{})},items:Array.isArray(v.items)?v.items:[]}}
+  const files=(folder||[]).filter(f=>f.type==='file'&&MEDIA.test(f.name)).map(f=>f.name);
+  data.items=data.items.filter(i=>files.includes(i.file));
+  for(const f of files)if(!data.items.some(i=>i.file===f))data.items.push(parseName(f));
+  $('setup').hidden=true;$('app').hidden=false;$('forget').hidden=false;
+  $('bName').value=data.booth.name||'';$('bLine').value=data.booth.line||'';
+  render();status('');
+ }catch(e){
+  console.error(e);status(explain(e),'err');
+  if(e.status===401){$('setup').hidden=false;$('app').hidden=true}
+ }
+}
+
+function srcFor(it){return localSrc[it.file]||RAW+encodeURIComponent(it.file)}
+function mediaTag(src,isVideo,alt){return isVideo?`<video class="thumb" src="${esc(src)}#t=0.1" muted playsinline preload="metadata"></video>`:`<img class="thumb" src="${esc(src)}" alt="${esc(alt)}">`}
+function seg(s){return `<div class="seg" role="group" aria-label="Stock">${[['available','Available'],['low','Few left'],['sold','Sold out']].map(([k,l])=>`<button type="button" data-s="${k}" aria-pressed="${s===k}">${l}</button>`).join('')}</div>`}
+function fields(it){return `<div class="fields"><label>Name<input type="text" data-f="name" maxlength="60" value="${esc(it.name)}" placeholder="e.g. Garden roses"></label><label>Price<input type="text" data-f="price" maxlength="24" value="${esc(it.price)}" placeholder="e.g. $12 a bunch"></label><label>Note<input type="text" data-f="note" maxlength="120" value="${esc(it.note)}" placeholder="optional"></label></div>`}
+const isVid=n=>/\.(mp4|m4v|mov|webm)$/i.test(n);
+const rank={available:0,low:1,sold:2};
+
+function render(){
+ $('draftSec').hidden=!drafts.length;
+ $('drafts').innerHTML=drafts.map(d=>`<article class="item draft" data-d="${d.id}">${mediaTag(d.url,d.video,d.name)}${fields(d)}${seg(d.status)}<div class="acts"><button class="btn" data-act="discard">Discard</button><button class="btn primary" data-act="publish" ${d.busy?'disabled':''}>${d.busy?'Publishing…':'Publish'}</button></div></article>`).join('');
+ const list=data.items.slice().sort((a,b)=>(rank[a.status]??0)-(rank[b.status]??0)||(b.added||0)-(a.added||0));
+ $('items').innerHTML=list.length?list.map(it=>`<article class="item" data-file="${esc(it.file)}">${mediaTag(srcFor(it),isVid(it.file),it.name)}${fields(it)}${seg(it.status||'available')}<div class="acts"><button class="btn danger" data-act="remove">Remove</button></div></article>`).join('')
+  :'<div class="empty">No flowers on the site yet. Tap <b>Add flowers</b> to start.</div>';
+}
+
+async function shrink(file){
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type))return file;
+ try{const bmp=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}
+ catch(e){return file}
+}
+function fileName(d){
+ const base=(d.name||'flower').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'flower';
+ const ext=d.video?(d.file.name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase()||'.mp4'):(/^image\/(jpeg|png|webp)$/.test(d.file.type)?'.jpg':(d.file.name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase()||'.jpg'));
+ return `${base}-${Date.now().toString(36)}${ext}`;
+}
+
+function publish(d){
+ if(d.busy)return;d.busy=true;render();
+ queue('Publishing '+(d.name||'flower'),async()=>{
+  try{
+   const blob=d.video?d.file:await shrink(d.file);
+   if(blob.size>45*1024*1024){const e=new Error('big');e.status=413;throw e}
+   const name=fileName(d);
+   await gh('photos/'+encodeURIComponent(name),{method:'PUT',body:JSON.stringify({message:'Add '+(d.name||'flower'),content:await b64blob(blob),branch:BRANCH})});
+   localSrc[name]=d.url;
+   data.items.push({file:name,name:d.name.trim(),price:d.price.trim(),note:d.note.trim(),status:d.status,added:Date.now()});
+   await saveData('Add '+(d.name||'flower'));
+   drafts=drafts.filter(x=>x!==d);
+  }finally{d.busy=false;render()}
+ });
+}
+
+$('addBtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+ for(const f of e.target.files){
+  const video=f.type.startsWith('video/')||isVid(f.name);
+  if(video&&f.size>45*1024*1024){status(`"${f.name}" is too big. Try a video under about 30 seconds.`,'err');continue}
+  drafts.push({id:Math.random().toString(36).slice(2),file:f,url:URL.createObjectURL(f),video,name:'',price:'',note:'',status:'available'});
+ }
+ e.target.value='';render();$('draftSec').scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+$('main').addEventListener('click',e=>{
+ const card=e.target.closest('.item');if(!card)return;
+ const d=card.dataset.d?drafts.find(x=>x.id===card.dataset.d):null;
+ const it=card.dataset.file?data.items.find(x=>x.file===card.dataset.file):null;
+ const sb=e.target.closest('.seg button');
+ if(sb){const s=sb.dataset.s;for(const b of sb.parentNode.children)b.setAttribute('aria-pressed',b===sb);
+  if(d)d.status=s;else if(it&&it.status!==s){it.status=s;queue('Saving',()=>saveData(`${it.name||'Flower'}: ${s}`))}return}
+ const act=e.target.closest('[data-act]')?.dataset.act;
+ if(act==='publish'&&d)publish(d);
+ if(act==='discard'&&d){URL.revokeObjectURL(d.url);drafts=drafts.filter(x=>x!==d);render()}
+ if(act==='remove'&&it){
+  const btn=e.target.closest('button');
+  if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='Tap again to remove';setTimeout(()=>{btn.dataset.sure='';btn.textContent='Remove'},3000);return}
+  data.items=data.items.filter(x=>x!==it);render();
+  queue('Removing',async()=>{
+   await saveData('Remove '+(it.name||'flower'));
+   const f=await gh('photos/'+encodeURIComponent(it.file)+'?ref='+BRANCH);
+   if(f)await gh('photos/'+encodeURIComponent(it.file),{method:'DELETE',body:JSON.stringify({message:'Remove '+(it.name||'flower'),sha:f.sha,branch:BRANCH})});
+  });
+ }
+});
+$('main').addEventListener('input',e=>{
+ const f=e.target.dataset.f;if(!f)return;const card=e.target.closest('.item');
+ const d=card?.dataset.d&&drafts.find(x=>x.id===card.dataset.d);if(d)d[f]=e.target.value;
+});
+$('main').addEventListener('change',e=>{
+ const f=e.target.dataset.f;if(!f)return;const card=e.target.closest('.item');
+ const it=card?.dataset.file&&data.items.find(x=>x.file===card.dataset.file);
+ if(it&&it[f]!==e.target.value.trim()){it[f]=e.target.value.trim();queue('Saving',()=>saveData(`Update ${it.name||'flower'}`))}
+});
+for(const [id,k] of [['bName','name'],['bLine','line']])$(id).onchange=e=>{const v=e.target.value.trim();if(data.booth[k]!==v){data.booth[k]=v;queue('Saving',()=>saveData('Update booth details'))}};
+
+$('saveKey').onclick=()=>{token=$('key').value.trim();if(!token){status('Paste the key first.','err');return}try{localStorage.setItem(KEY,token)}catch(e){}$('key').value='';load()};
+$('forget').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}token='';location.reload()};
+window.addEventListener('beforeunload',e=>{if(pending||drafts.length){e.preventDefault();e.returnValue=''}});
+
+if(token)load();else{$('setup').hidden=false}
+}
+</script>
+</body>
+</html>
