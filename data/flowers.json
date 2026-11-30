@@ -5,28 +5,20 @@
  },
  "items": [
   {
-   "file": "weed-mx35a82w.jpg",
-   "name": "Weed",
-   "price": "$10",
-   "note": "Abundance",
-   "status": "sold",
-   "added": 1796035704969
-  },
-  {
-   "file": "pokemon-mx35dhgh.jpg",
-   "name": "Pokemon",
-   "price": "20",
-   "note": "",
-   "status": "available",
-   "added": 1796035856571
-  },
-  {
    "file": "orange-lilies-mx35n7qz.jpg",
    "name": "Orange lilies",
    "price": "20",
    "note": "5 flowers",
    "status": "available",
    "added": 1796036309881
+  },
+  {
+   "file": "bouquet-mix-1-mx35o2pz.jpg",
+   "name": "Bouquet mix 1",
+   "price": "50",
+   "note": "",
+   "status": "available",
+   "added": 1796036368477
   }
  ]
 }
