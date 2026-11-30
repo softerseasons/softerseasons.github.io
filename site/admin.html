@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&display=swap">
 <style>
 /* VOICE: calm, friendly helper for one grower on a phone at a busy stall.
-   IDEA: the back of the stall: a clipboard of what's in the buckets.
+   IDEA: the back of the stall: a clipboard of what's on the table.
    PICTURE: the flower list itself, photo on the left, big stock buttons.
    COLOUR and TYPE: same leaf green, petal pink and white as the public site; Young Serif titles, Figtree body.
    LAYOUT: one narrow column, big "Add flowers" button first, then new drafts, then the live list. */
@@ -180,7 +180,7 @@ async function load(){
 function srcFor(it){return localSrc[it.file]||RAW+encodeURIComponent(it.file)}
 function mediaTag(src,isVideo,alt){return isVideo?`<video class="thumb" src="${esc(src)}#t=0.1" muted playsinline preload="metadata"></video>`:`<img class="thumb" src="${esc(src)}" alt="${esc(alt)}">`}
 function seg(s){return `<div class="seg" role="group" aria-label="Stock">${[['available','Available'],['low','Few left'],['sold','Sold out']].map(([k,l])=>`<button type="button" data-s="${k}" aria-pressed="${s===k}">${l}</button>`).join('')}</div>`}
-function fields(it){return `<div class="fields"><label>Name<input type="text" data-f="name" maxlength="60" value="${esc(it.name)}" placeholder="e.g. Garden roses"></label><label>Price<input type="text" data-f="price" maxlength="24" value="${esc(it.price)}" placeholder="e.g. $12 a bunch"></label><label>Note<input type="text" data-f="note" maxlength="120" value="${esc(it.note)}" placeholder="optional"></label></div>`}
+function fields(it){return `<div class="fields"><label>Name<input type="text" data-f="name" maxlength="60" value="${esc(it.name)}" placeholder="e.g. Pink peony"></label><label>Price<input type="text" data-f="price" maxlength="24" value="${esc(it.price)}" placeholder="e.g. $12 each"></label><label>Note<input type="text" data-f="note" maxlength="120" value="${esc(it.note)}" placeholder="optional"></label></div>`}
 const isVid=n=>/\.(mp4|m4v|mov|webm)$/i.test(n);
 const rank={available:0,low:1,sold:2};
 

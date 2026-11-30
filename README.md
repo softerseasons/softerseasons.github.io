@@ -18,7 +18,7 @@ The public site updates about a minute after each change.
 ## The other way: uploading files on github.com
 
 You can also upload straight into the `photos` folder on github.com (**Add file → Upload files**).
-See `photos/HOW-TO-NAME-PHOTOS.md` for naming files like `Garden roses - $12.jpg`.
+See `photos/HOW-TO-NAME-PHOTOS.md` for naming files like `Pink peony - $12.jpg`.
 Photos added this way also appear on the upload page, where you can edit them.
 
 ## Changing the booth name or description
