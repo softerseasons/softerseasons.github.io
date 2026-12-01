@@ -75,8 +75,8 @@ footer{text-align:center;padding:10px 16px 40px}
    <ol>
     <li>On github.com, open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b>, then tap <b>Generate new token</b>.</li>
     <li>Name it <code>flower uploads</code>, and set the longest expiration allowed.</li>
-    <li><b>Resource owner:</b> <code>we-ni</code>.</li>
-    <li><b>Repository access:</b> Only select repositories → <code>we-ni.github.io</code>.</li>
+    <li><b>Resource owner:</b> <code>softerseasons</code>.</li>
+    <li><b>Repository access:</b> Only select repositories → <code>softerseasons.github.io</code>.</li>
     <li><b>Permissions → Repository permissions → Contents:</b> Read and write.</li>
     <li>Tap <b>Generate token</b>, copy it, and paste it above.</li>
    </ol>
@@ -110,13 +110,13 @@ footer{text-align:center;padding:10px 16px 40px}
 
 <script>
 {
-const OWNER='we-ni',REPO='we-ni.github.io',BRANCH='main',KEY='weni-flower-key';
+const OWNER='softerseasons',REPO='softerseasons.github.io',BRANCH='main',KEY='weni-flower-key';
 const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
 const RAW=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/photos/`;
 const MEDIA=/\.(jpe?g|png|webp|gif|heic|heif|mp4|m4v|mov|webm)$/i;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let token='',data={booth:{name:'We-Ni Flowers',line:''},items:[]},dataSha=null,drafts=[],chain=Promise.resolve(),pending=0,localSrc={};
+let token='',data={booth:{name:'Softer Seasons',line:''},items:[]},dataSha=null,drafts=[],chain=Promise.resolve(),pending=0,localSrc={};
 try{token=localStorage.getItem(KEY)||''}catch(e){}
 {const m=location.hash.match(/^#key=([A-Za-z0-9_]+)$/);if(m){token=m[1];try{localStorage.setItem(KEY,token)}catch(e){}history.replaceState(null,'',location.pathname)}}
 
@@ -135,7 +135,7 @@ const b64blob=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=
 
 function explain(e){
  if(e.status===401)return 'The access key was refused. It may have expired. Tap "Remove key" below and add a new one.';
- if(e.status===403||e.status===404)return 'This key can\'t change the site. Check it has Contents: Read and write for we-ni.github.io.';
+ if(e.status===403||e.status===404)return 'This key can\'t change the site. Check it has Contents: Read and write for softerseasons.github.io.';
  if(e.status===413||e.status===422)return 'That file is too big. Try a shorter video.';
  return 'Couldn\'t reach GitHub. Check your connection and try again.';
 }
@@ -164,7 +164,7 @@ async function load(){
  status('Loading your flowers…');
  try{
   const [d,folder]=await Promise.all([gh('data/flowers.json?ref='+BRANCH),gh('photos?ref='+BRANCH)]);
-  if(d){dataSha=d.sha;const v=JSON.parse(unb64text(d.content));data={booth:{name:'We-Ni Flowers',line:'',...(v.booth||{})},items:Array.isArray(v.items)?v.items:[]}}
+  if(d){dataSha=d.sha;const v=JSON.parse(unb64text(d.content));data={booth:{name:'Softer Seasons',line:'',...(v.booth||{})},items:Array.isArray(v.items)?v.items:[]}}
   const files=(folder||[]).filter(f=>f.type==='file'&&MEDIA.test(f.name)).map(f=>f.name);
   data.items=data.items.filter(i=>files.includes(i.file));
   for(const f of files)if(!data.items.some(i=>i.file===f))data.items.push(parseName(f));

@@ -1,11 +1,11 @@
-# We-Ni Flowers website
+# Softer Seasons website
 
 A free public website showing the flowers available at the booth.
 It's hosted on GitHub Pages, and anyone with the link can see it with no sign-in.
 
 ## Adding and updating flowers (the easy way)
 
-Open **https://we-ni.github.io/admin.html** on your phone (add it to your home screen).
+Open **https://softerseasons.github.io/admin.html** on your phone (add it to your home screen).
 The first time, paste your access key; the page explains how to get one.
 
 - **+ Add flowers**: pick photos or short videos, type the name and price, tap **Publish**.

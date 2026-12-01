@@ -121,7 +121,7 @@ def main():
 
     lines = [l.strip() for l in (ROOT / "booth.txt").read_text(encoding="utf-8").splitlines() if l.strip()] \
         if (ROOT / "booth.txt").exists() else []
-    booth = {"name": lines[0] if lines else "We-Ni Flowers", "line": " ".join(lines[1:])}
+    booth = {"name": lines[0] if lines else "Softer Seasons", "line": " ".join(lines[1:])}
 
     # data/flowers.json is written by the upload page (admin.html). Photos it
     # lists use its name/price/stock; any other photo falls back to its file name.

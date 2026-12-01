@@ -73,12 +73,12 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:10px 16px 40px
 <dialog id="dlg"><button class="close" id="close" aria-label="Close">×</button><img id="big" alt=""><p id="bigCap"></p></dialog>
 <script>
 {
-const DATA=/*DATA*/null||{booth:{name:"We-Ni Flowers",line:""},items:[]};
+const DATA=/*DATA*/null||{booth:{name:"Softer Seasons",line:""},items:[]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const items=DATA.items||[];
 let filter='all';
-$('boothName').textContent=DATA.booth.name||'We-Ni Flowers';
+$('boothName').textContent=DATA.booth.name||'Softer Seasons';
 $('boothLine').textContent=DATA.booth.line||'';
 const flowerSvg='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 58v34" stroke="#3f7a52" stroke-width="4"/><path d="M50 78c-10-2-16-9-18-16 9 0 16 5 18 16z" fill="#3f7a52"/>'+
  [0,72,144,216,288].map(a=>`<ellipse cx="50" cy="28" rx="11" ry="17" fill="#f06a97" opacity=".85" transform="rotate(${a} 50 42)"/>`).join('')+'<circle cx="50" cy="42" r="8" fill="#f2c14e"/></svg>';
