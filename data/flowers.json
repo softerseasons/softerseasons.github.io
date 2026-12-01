@@ -3,5 +3,14 @@
   "name": "We-Ni Flowers",
   "line": ""
  },
- "items": []
+ "items": [
+  {
+   "file": "cosmo-stand-mx453jqs.jpg",
+   "name": "Cosmo Stand",
+   "price": "$20",
+   "note": "",
+   "status": "available",
+   "added": 1796095857987
+  }
+ ]
 }
